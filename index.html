@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#080808">
+<title>SHOTLIST</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#080808;--bg2:#0f0f0f;--bg3:#161616;--bg4:#1e1e1e;
+  --line:#272727;--line2:#333;
+  --w:#f5f5f0;--w2:#aaa9a0;--w3:#555450;
+  --red:#c0392b;--nav:60px;--r:8px;--r2:4px;
+}
+html,body{height:100%;background:var(--bg);color:var(--w);font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+#app{display:flex;flex-direction:column;height:100%;height:100dvh}
+button,input,select,textarea{font-family:inherit;-webkit-appearance:none}
+
+/* HEADER */
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 10px;background:var(--bg);border-bottom:1px solid var(--line);flex-shrink:0;gap:12px}
+.hdr-logo{display:flex;align-items:baseline;gap:6px}
+.wordmark{font-size:19px;font-weight:900;letter-spacing:3px;text-transform:uppercase;color:var(--w);line-height:1}
+.hdr-divider{width:1px;height:14px;background:var(--line2);align-self:center}
+.hdr-ctx{font-size:10px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:var(--w3)}
+.hdr-add{width:32px;height:32px;border-radius:var(--r2);background:var(--w);border:none;color:var(--bg);font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:300;flex-shrink:0}
+
+/* PAGES */
+.pages{flex:1;overflow:hidden;position:relative}
+.page{position:absolute;inset:0;overflow-y:auto;padding:14px;display:none;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.page::-webkit-scrollbar{display:none}
+.page.active{display:block}
+
+/* BOTTOM NAV */
+.bnav{display:flex;height:calc(var(--nav) + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bg2);border-top:1px solid var(--line);flex-shrink:0}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;position:relative}
+.ni svg{width:20px;height:20px;fill:none;stroke:var(--w3);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s}
+.ni span{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--w3);transition:color .2s}
+.ni.active svg{stroke:var(--w)}
+.ni.active span{color:var(--w)}
+.ni.active::before{content:'';position:absolute;top:0;width:40px;height:1px;background:var(--w)}
+
+/* SUB TABS */
+.stabs{display:flex;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.stab{padding:8px 16px 10px;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--w3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s}
+.stab.active{color:var(--w);border-bottom-color:var(--w)}
+.subtab-panel{display:none}
+.subtab-panel.active{display:block}
+
+/* SECTION HEADER */
+.sec{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.sec h2{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--w3)}
+.sec-count{font-size:10px;font-weight:600;color:var(--w3)}
+
+/* LIST CARDS */
+.list-card{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:8px;cursor:pointer;transition:background .15s;position:relative}
+.list-card:active{background:var(--bg3)}
+.list-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px}
+.list-card-name{font-size:15px;font-weight:700;color:var(--w)}
+.list-card-client{font-size:12px;color:var(--w3);margin-top:2px}
+.list-card-date{font-size:11px;color:var(--w3);white-space:nowrap;flex-shrink:0}
+.list-card-meta{display:flex;align-items:center;gap:8px}
+.pill{display:inline-flex;align-items:center;padding:3px 8px;border-radius:2px;font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase}
+.pill-n{background:var(--bg4);color:var(--w3)}
+.pill-a{background:var(--w);color:var(--bg)}
+.pill-l{background:var(--bg4);color:var(--w2)}
+.prog-bar{height:2px;background:var(--line2);border-radius:1px;margin-top:10px;overflow:hidden}
+.prog-fill{height:100%;background:var(--w);border-radius:1px}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:52px 20px;border:1px dashed var(--line2);border-radius:var(--r);margin-top:4px}
+.empty-line{width:40px;height:1px;background:var(--w3);margin:0 auto 16px}
+.empty h3{font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--w3);margin-bottom:6px}
+.empty p{font-size:12px;color:var(--w3);line-height:1.6}
+
+/* MODAL OVERLAY */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:400;display:none;align-items:flex-end;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:var(--bg2);border-radius:12px 12px 0 0;width:100%;max-height:88vh;overflow-y:auto;border-top:1px solid var(--line2);animation:slideUp .22s cubic-bezier(.22,1,.36,1);-webkit-overflow-scrolling:touch}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:32px;height:3px;background:var(--line2);border-radius:2px;margin:14px auto 0}
+.modal-hdr{padding:16px 20px 12px;border-bottom:1px solid var(--line)}
+.modal-hdr h3{font-size:13px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--w)}
+.modal-body{padding:16px 20px 32px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--w3);margin-bottom:6px}
+.field input,.field textarea,.field select{width:100%;padding:11px 14px;background:var(--bg3);border:1px solid var(--line2);border-radius:var(--r2);color:var(--w);font-size:14px;outline:none}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--w2)}
+.field textarea{min-height:72px;resize:none;line-height:1.5}
+.field input::placeholder,.field textarea::placeholder{color:var(--w3)}
+.modal-btns{display:flex;gap:8px;margin-top:4px}
+.btn{flex:1;padding:13px;border-radius:var(--r2);font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;border:none;font-family:inherit}
+.btn-primary{background:var(--w);color:var(--bg)}
+.btn-ghost{background:transparent;color:var(--w3);border:1px solid var(--line2)}
+
+/* DETAIL OVERLAY */
+.det{position:fixed;inset:0;background:var(--bg);z-index:200;display:none;flex-direction:column}
+.det.open{display:flex}
+.det-hdr{padding:12px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);flex-shrink:0;background:var(--bg)}
+.back-btn{width:36px;height:36px;border-radius:var(--r2);background:var(--bg3);border:1px solid var(--line2);color:var(--w);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.det-hdr-title{flex:1;font-size:14px;font-weight:800;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.det-add-btn{padding:0 14px;height:36px;border-radius:var(--r2);background:var(--w);border:none;color:var(--bg);font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;flex-shrink:0;display:flex;align-items:center}
+.del-btn{padding:0 10px;height:36px;border-radius:var(--r2);background:transparent;border:1px solid var(--line);color:var(--w3);font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;flex-shrink:0}
+.det-body{flex:1;overflow-y:auto;padding:14px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.det-body::-webkit-scrollbar{display:none}
+.det-meta{margin-bottom:14px;display:flex;flex-wrap:wrap;gap:6px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.det-notes{font-size:13px;color:var(--w2);line-height:1.6;padding:12px 14px;background:var(--bg2);border-radius:var(--r2);margin-bottom:14px;border:1px solid var(--line)}
+
+/* SHOT ITEMS */
+.shot-item{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:var(--bg2);border-radius:var(--r2);margin-bottom:6px;border:1px solid var(--line)}
+.shot-item.done-item{opacity:.4}
+.shot-chk{width:22px;height:22px;border-radius:3px;border:1.5px solid var(--line2);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;margin-top:1px;background:transparent}
+.shot-chk.done{background:var(--w);border-color:var(--w)}
+.shot-chk svg{width:11px;height:11px;stroke:var(--bg);fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.shot-chk.done svg{opacity:1}
+.shot-info{flex:1;min-width:0}
+.shot-name{font-size:14px;font-weight:600;color:var(--w);margin-bottom:3px;line-height:1.3}
+.shot-tags{display:flex;flex-wrap:wrap;gap:4px}
+.shot-tag{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--w3);padding:2px 6px;background:var(--bg3);border-radius:2px}
+.shot-del{width:30px;height:30px;border-radius:var(--r2);background:transparent;border:1px solid var(--line);color:var(--w3);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* IDEAS GRID */
+.idea-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.idea-card{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;cursor:pointer}
+.idea-vis{width:100%;height:96px;background:var(--bg3);overflow:hidden;display:block;position:relative}
+.idea-vis canvas{position:absolute;top:0;left:0;width:100%;height:100%}
+.idea-info{padding:9px 10px 10px}
+.idea-title{font-size:12px;font-weight:800;color:var(--w);margin-bottom:1px}
+.idea-sub{font-size:10px;color:var(--w3)}
+
+/* GALLERY */
+.search-wrap{margin-bottom:12px;position:relative}
+.search-wrap input{width:100%;padding:10px 14px 10px 38px;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r2);color:var(--w);font-size:13px;outline:none}
+.search-wrap input::placeholder{color:var(--w3)}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;stroke:var(--w3);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gal-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.gal-item{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r2);overflow:hidden;cursor:pointer}
+.gal-img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--bg3)}
+.gal-img-ph{width:100%;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;background:var(--bg3)}
+.gal-img-ph svg{width:28px;height:28px;stroke:var(--w3);fill:none;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.gal-info{padding:8px 10px 9px}
+.gal-name{font-size:12px;font-weight:700;color:var(--w);margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gal-tags{display:flex;flex-wrap:wrap;gap:3px}
+.gal-tag{font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--w3);padding:2px 5px;background:var(--bg3);border-radius:2px}
+
+/* TAG INPUT */
+.tag-row{display:flex;gap:6px}
+.tag-row input{flex:1}
+.tag-add-btn{width:44px;height:44px;background:var(--bg4);border:1px solid var(--line2);border-radius:var(--r2);color:var(--w);font-size:22px;font-weight:300;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.tag-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.tag-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 8px 4px 10px;background:var(--bg4);border:1px solid var(--line2);border-radius:2px;font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--w2);cursor:pointer}
+
+/* IDEA DETAIL */
+.idea-det-vis{width:100%;height:210px;background:var(--bg2);border-radius:var(--r);margin-bottom:14px;overflow:hidden;border:1px solid var(--line);position:relative}
+.idea-det-vis canvas{position:absolute;top:0;left:0;width:100%;height:100%}
+.idea-desc{font-size:13px;color:var(--w2);line-height:1.7;padding:14px;background:var(--bg2);border-radius:var(--r2);border:1px solid var(--line);margin-bottom:10px}
+.idea-type-badge{display:inline-block;padding:4px 10px;background:var(--bg4);border:1px solid var(--line2);border-radius:2px;font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--w3)}
+
+/* TOAST */
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-70px);background:var(--w);color:var(--bg);padding:9px 18px;border-radius:3px;font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;z-index:500;transition:transform .25s;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hdr">
+    <div class="hdr-logo">
+      <span class="wordmark">Shotlist</span>
+      <div class="hdr-divider"></div>
+      <span class="hdr-ctx" id="hdr-ctx">Listes</span>
+    </div>
+    <button class="hdr-add" id="hdr-add">+</button>
+  </div>
+
+  <div class="pages">
+    <!-- LISTES -->
+    <div class="page active" id="page-lists">
+      <div class="stabs">
+        <div class="stab active" id="stab-shoots">Tournages</div>
+        <div class="stab" id="stab-locs">Lieux</div>
+      </div>
+      <div id="panel-shoots" class="subtab-panel active">
+        <div class="sec"><h2>Tournages</h2><span class="sec-count" id="count-shoots">0</span></div>
+        <div id="shoots-list"></div>
+        <div class="empty" id="shoots-empty"><div class="empty-line"></div><h3>Aucun tournage</h3><p>Crée un tournage avec le bouton + en haut</p></div>
+      </div>
+      <div id="panel-locs" class="subtab-panel">
+        <div class="sec"><h2>Lieux</h2><span class="sec-count" id="count-locs">0</span></div>
+        <div id="locs-list"></div>
+        <div class="empty" id="locs-empty"><div class="empty-line"></div><h3>Aucun lieu</h3><p>Ajoute un lieu avec le bouton + en haut</p></div>
+      </div>
+    </div>
+
+    <!-- IDEES -->
+    <div class="page" id="page-ideas">
+      <div class="stabs">
+        <div class="stab active" id="stab-mvt">Mouvements</div>
+        <div class="stab" id="stab-comp">Compositions</div>
+      </div>
+      <div id="panel-mvt" class="subtab-panel active">
+        <div class="sec"><h2>Mouvements Handheld</h2></div>
+        <div class="idea-grid" id="mvt-grid"></div>
+      </div>
+      <div id="panel-comp" class="subtab-panel">
+        <div class="sec"><h2>Règles de Composition</h2></div>
+        <div class="idea-grid" id="comp-grid"></div>
+      </div>
+    </div>
+
+    <!-- GALERIE -->
+    <div class="page" id="page-gallery">
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" id="gal-search" placeholder="Rechercher par tag ou titre...">
+      </div>
+      <div class="gal-grid" id="gal-grid"></div>
+      <div class="empty" id="gal-empty"><div class="empty-line"></div><h3>Aucune image</h3><p>Ajoute des références avec le bouton + en haut</p></div>
+    </div>
+  </div>
+
+  <nav class="bnav">
+    <div class="ni active" id="ni-lists">
+      <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+      <span>Listes</span>
+    </div>
+    <div class="ni" id="ni-ideas">
+      <svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+      <span>Idées</span>
+    </div>
+    <div class="ni" id="ni-gallery">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+      <span>Galerie</span>
+    </div>
+  </nav>
+</div>
+
+<!-- MODALS -->
+<div class="overlay" id="m-shoot"><div class="modal"><div class="modal-handle"></div><div class="modal-hdr"><h3>Nouveau tournage</h3></div><div class="modal-body">
+  <div class="field"><label>Nom</label><input id="ms-name" type="text" placeholder="Ex: Spot Boucherie Gréber"></div>
+  <div class="field"><label>Client</label><input id="ms-client" type="text" placeholder="Ex: Boucherie Gréber"></div>
+  <div class="field"><label>Date</label><input id="ms-date" type="date"></div>
+  <div class="field"><label>Notes</label><textarea id="ms-notes" placeholder="Infos, ambiance..."></textarea></div>
+  <div class="modal-btns"><button class="btn btn-ghost" id="ms-cancel">Annuler</button><button class="btn btn-primary" id="ms-save">Créer</button></div>
+</div></div></div>
+
+<div class="overlay" id="m-loc"><div class="modal"><div class="modal-handle"></div><div class="modal-hdr"><h3>Nouveau lieu</h3></div><div class="modal-body">
+  <div class="field"><label>Nom</label><input id="ml-name" type="text" placeholder="Ex: Parc de la Gatineau"></div>
+  <div class="field"><label>Adresse</label><input id="ml-addr" type="text" placeholder="Adresse ou description"></div>
+  <div class="field"><label>Type</label><select id="ml-type"><option>Extérieur</option><option>Intérieur</option><option>Studio</option><option>Urbain</option><option>Naturel</option></select></div>
+  <div class="field"><label>Notes</label><textarea id="ml-notes" placeholder="Lumière, accès..."></textarea></div>
+  <div class="modal-btns"><button class="btn btn-ghost" id="ml-cancel">Annuler</button><button class="btn btn-primary" id="ml-save">Créer</button></div>
+</div></div></div>
+
+<div class="overlay" id="m-shot"><div class="modal"><div class="modal-handle"></div><div class="modal-hdr"><h3>Nouveau plan</h3></div><div class="modal-body">
+  <div class="field"><label>Description</label><input id="msh-desc" type="text" placeholder="Ex: Plan large devanture, heure dorée"></div>
+  <div class="field"><label>Type de plan</label><select id="msh-type"><option>Plan large</option><option>Plan moyen</option><option>Gros plan</option><option>Très gros plan</option><option>Plan américain</option><option>Plan d'ensemble</option><option>Insert / Détail</option><option>POV</option><option>Aérien / Drone</option><option>Autre</option></select></div>
+  <div class="field"><label>Mouvement caméra</label><select id="msh-mvt"><option>Statique</option><option>Panoramique</option><option>Tilt</option><option>Travelling</option><option>Zoom</option><option>Steadicam</option><option>Slider</option><option>Handheld</option><option>Drone</option></select></div>
+  <div class="field"><label>Notes</label><textarea id="msh-notes" placeholder="Objectif, timing, matériel..."></textarea></div>
+  <div class="modal-btns"><button class="btn btn-ghost" id="msh-cancel">Annuler</button><button class="btn btn-primary" id="msh-save">Ajouter le plan</button></div>
+</div></div></div>
+
+<div class="overlay" id="m-gal"><div class="modal"><div class="modal-handle"></div><div class="modal-hdr"><h3>Ajouter une image</h3></div><div class="modal-body">
+  <div class="field"><label>Image</label><input type="file" id="mg-file" accept="image/*" style="padding:9px;color:var(--w2)"></div>
+  <div id="mg-prev-wrap" style="display:none;margin-bottom:14px"><img id="mg-prev" style="width:100%;border-radius:var(--r2);max-height:180px;object-fit:cover;display:block"></div>
+  <div class="field"><label>Titre</label><input id="mg-title" type="text" placeholder="Ex: Référence lumière dorée"></div>
+  <div class="field"><label>Tags</label>
+    <div class="tag-row"><input type="text" id="mg-tag-in" placeholder="portrait, lumière, drone..."><button class="tag-add-btn" id="mg-tag-add">+</button></div>
+    <div class="tag-chips" id="mg-chips"></div>
+  </div>
+  <div class="modal-btns"><button class="btn btn-ghost" id="mg-cancel">Annuler</button><button class="btn btn-primary" id="mg-save">Ajouter</button></div>
+</div></div></div>
+
+<!-- DETAIL: Liste -->
+<div class="det" id="det-list">
+  <div class="det-hdr">
+    <button class="back-btn" id="det-list-back">&#8592;</button>
+    <span class="det-hdr-title" id="det-list-title"></span>
+    <button class="det-add-btn" id="det-add-shot-btn">+ Plan</button>
+    <button class="del-btn" id="det-del-list-btn">Suppr.</button>
+  </div>
+  <div class="det-body">
+    <div class="det-meta" id="det-list-meta"></div>
+    <div id="det-notes-wrap"></div>
+    <div class="sec" style="margin-top:4px"><h2 id="det-shot-count">Plans</h2></div>
+    <div id="det-shots"></div>
+    <div class="empty" id="det-shots-empty"><div class="empty-line"></div><h3>Aucun plan</h3><p>Ajoute des plans avec le bouton + Plan</p></div>
+  </div>
+</div>
+
+<!-- DETAIL: Galerie item -->
+<div class="det" id="det-gal">
+  <div class="det-hdr">
+    <button class="back-btn" id="det-gal-back">&#8592;</button>
+    <span class="det-hdr-title" id="det-gal-title"></span>
+    <button class="del-btn" id="det-del-gal-btn">Suppr.</button>
+  </div>
+  <div class="det-body">
+    <div id="det-gal-img-wrap" style="margin-bottom:14px"></div>
+    <div id="det-gal-tags"></div>
+    <div style="margin-top:12px;font-size:10px;letter-spacing:1px;color:var(--w3);text-transform:uppercase" id="det-gal-date"></div>
+  </div>
+</div>
+
+<!-- DETAIL: Idée -->
+<div class="det" id="det-idea">
+  <div class="det-hdr">
+    <button class="back-btn" id="det-idea-back">&#8592;</button>
+    <span class="det-hdr-title" id="det-idea-title"></span>
+  </div>
+  <div class="det-body" id="det-idea-body"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ── STATE ── */
+let S={shoots:[],locations:[],gallery:[],page:'lists',listsTab:'shoots',curListId:null,curListType:null,curGalId:null,galImg:null};
+const STORE='shotlist_v4';
+function save(){try{localStorage.setItem(STORE,JSON.stringify(S));}catch(e){}}
+function load(){try{const d=localStorage.getItem(STORE);if(d)Object.assign(S,JSON.parse(d));}catch(e){}}
+
+/* ── TOAST ── */
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2000);}
+
+/* ── MODALS ── */
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function openDet(id){document.getElementById(id).classList.add('open');}
+function closeDet(id){document.getElementById(id).classList.remove('open');}
+
+/* Close modal when tapping dark backdrop */
+document.querySelectorAll('.overlay').forEach(el=>{
+  el.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
+});
+
+/* ── NAVIGATION ── */
+document.getElementById('ni-lists').addEventListener('click',()=>goPage('lists'));
+document.getElementById('ni-ideas').addEventListener('click',()=>goPage('ideas'));
+document.getElementById('ni-gallery').addEventListener('click',()=>goPage('gallery'));
+document.getElementById('hdr-add').addEventListener('click',fabAction);
+
+function goPage(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.getElementById('ni-'+page).classList.add('active');
+  S.page=page;
+  document.getElementById('hdr-ctx').textContent={lists:'Listes',ideas:'Id\u00e9es',gallery:'Galerie'}[page];
+  document.getElementById('hdr-add').style.display=page==='ideas'?'none':'flex';
+  if(page==='ideas') showIdeas();
+  if(page==='gallery') renderGallery();
+}
+
+document.getElementById('stab-shoots').addEventListener('click',function(){
+  document.getElementById('stab-shoots').classList.add('active');
+  document.getElementById('stab-locs').classList.remove('active');
+  document.getElementById('panel-shoots').classList.add('active');
+  document.getElementById('panel-locs').classList.remove('active');
+  S.listsTab='shoots';
+});
+document.getElementById('stab-locs').addEventListener('click',function(){
+  document.getElementById('stab-shoots').classList.remove('active');
+  document.getElementById('stab-locs').classList.add('active');
+  document.getElementById('panel-shoots').classList.remove('active');
+  document.getElementById('panel-locs').classList.add('active');
+  S.listsTab='locs';
+});
+document.getElementById('stab-mvt').addEventListener('click',function(){
+  document.getElementById('stab-mvt').classList.add('active');
+  document.getElementById('stab-comp').classList.remove('active');
+  document.getElementById('panel-mvt').classList.add('active');
+  document.getElementById('panel-comp').classList.remove('active');
+});
+document.getElementById('stab-comp').addEventListener('click',function(){
+  document.getElementById('stab-mvt').classList.remove('active');
+  document.getElementById('stab-comp').classList.add('active');
+  document.getElementById('panel-mvt').classList.remove('active');
+  document.getElementById('panel-comp').classList.add('active');
+});
+
+/* ── FAB ── */
+function fabAction(){
+  if(S.page==='lists'){
+    if(S.listsTab==='shoots'){document.getElementById('ms-name').value='';document.getElementById('ms-client').value='';document.getElementById('ms-notes').value='';openModal('m-shoot');}
+    else{document.getElementById('ml-name').value='';document.getElementById('ml-addr').value='';document.getElementById('ml-notes').value='';openModal('m-loc');}
+  } else if(S.page==='gallery'){
+    pendingTags=[];S.galImg=null;
+    document.getElementById('mg-title').value='';document.getElementById('mg-tag-in').value='';
+    document.getElementById('mg-file').value='';document.getElementById('mg-prev-wrap').style.display='none';
+    document.getElementById('mg-chips').innerHTML='';openModal('m-gal');
+  }
+}
+
+/* ── SHOOTS ── */
+document.getElementById('ms-cancel').addEventListener('click',()=>closeModal('m-shoot'));
+document.getElementById('ms-save').addEventListener('click',saveShoot);
+function saveShoot(){
+  const name=document.getElementById('ms-name').value.trim();
+  if(!name){toast('Nom requis');return;}
+  S.shoots.unshift({id:Date.now()+'',name,client:document.getElementById('ms-client').value.trim(),date:document.getElementById('ms-date').value,notes:document.getElementById('ms-notes').value.trim(),shots:[],createdAt:new Date().toLocaleDateString('fr-CA')});
+  save();closeModal('m-shoot');renderLists();toast('Tournage cr\u00e9\u00e9');
+}
+
+/* ── LOCATIONS ── */
+document.getElementById('ml-cancel').addEventListener('click',()=>closeModal('m-loc'));
+document.getElementById('ml-save').addEventListener('click',saveLoc);
+function saveLoc(){
+  const name=document.getElementById('ml-name').value.trim();
+  if(!name){toast('Nom requis');return;}
+  S.locations.unshift({id:Date.now()+'',name,address:document.getElementById('ml-addr').value.trim(),type:document.getElementById('ml-type').value,notes:document.getElementById('ml-notes').value.trim(),shots:[],createdAt:new Date().toLocaleDateString('fr-CA')});
+  save();closeModal('m-loc');renderLists();toast('Lieu cr\u00e9\u00e9');
+}
+
+/* ── RENDER LISTS ── */
+function esc(s){if(!s)return '';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function renderLists(){
+  const sl=document.getElementById('shoots-list'),se=document.getElementById('shoots-empty');
+  document.getElementById('count-shoots').textContent=S.shoots.length;
+  if(!S.shoots.length){sl.innerHTML='';se.style.display='block';}
+  else{se.style.display='none';sl.innerHTML=S.shoots.map(s=>{
+    const done=s.shots.filter(x=>x.done).length,total=s.shots.length,pct=total?Math.round(done/total*100):0;
+    return '<div class="list-card" data-id="'+s.id+'" data-type="shoot"><div class="list-card-top"><div><div class="list-card-name">'+esc(s.name)+'</div>'+(s.client?'<div class="list-card-client">'+esc(s.client)+'</div>':'')+ '</div><div class="list-card-date">'+( s.date||s.createdAt)+'</div></div><div class="list-card-meta"><span class="pill pill-n">'+total+' plan'+(total!==1?'s':'')+ '</span>'+(done?'<span class="pill pill-a">'+done+' film\u00e9'+(done!==1?'s':'')+'</span>':'')+ '</div><div class="prog-bar"><div class="prog-fill" style="width:'+pct+'%"></div></div></div>';
+  }).join('');}
+  const ll=document.getElementById('locs-list'),le=document.getElementById('locs-empty');
+  document.getElementById('count-locs').textContent=S.locations.length;
+  if(!S.locations.length){ll.innerHTML='';le.style.display='block';}
+  else{le.style.display='none';ll.innerHTML=S.locations.map(l=>{
+    const done=l.shots.filter(x=>x.done).length,total=l.shots.length,pct=total?Math.round(done/total*100):0;
+    return '<div class="list-card" data-id="'+l.id+'" data-type="location"><div class="list-card-top"><div><div class="list-card-name">'+esc(l.name)+'</div>'+(l.address?'<div class="list-card-client">'+esc(l.address)+'</div>':'')+ '</div><span class="pill pill-l">'+esc(l.type)+'</span></div><div class="list-card-meta"><span class="pill pill-n">'+total+' plan'+(total!==1?'s':'')+ '</span>'+(done?'<span class="pill pill-a">'+done+' film\u00e9'+(done!==1?'s':'')+'</span>':'')+ '</div><div class="prog-bar"><div class="prog-fill" style="width:'+pct+'%;background:var(--w2)"></div></div></div>';
+  }).join('');}
+  // Attach click handlers via delegation
+  ['shoots-list','locs-list'].forEach(id=>{
+    const el=document.getElementById(id);
+    el.onclick=function(e){const card=e.target.closest('.list-card');if(card)openList(card.dataset.id,card.dataset.type);};
+  });
+}
+
+/* ── LIST DETAIL ── */
+function getItem(){return S.curListType==='shoot'?S.shoots.find(s=>s.id===S.curListId):S.locations.find(l=>l.id===S.curListId);}
+
+function openList(id,type){
+  S.curListId=id;S.curListType=type;
+  const item=getItem();if(!item)return;
+  document.getElementById('det-list-title').textContent=item.name;
+  const pills=[];
+  if(type==='shoot'&&item.client)pills.push('<span class="pill pill-n">'+esc(item.client)+'</span>');
+  if(type==='shoot'&&item.date)pills.push('<span class="pill pill-n">'+item.date+'</span>');
+  if(type==='location'&&item.type)pills.push('<span class="pill pill-l">'+esc(item.type)+'</span>');
+  if(type==='location'&&item.address)pills.push('<span class="pill pill-n">'+esc(item.address)+'</span>');
+  document.getElementById('det-list-meta').innerHTML=pills.join('');
+  document.getElementById('det-notes-wrap').innerHTML=item.notes?'<div class="det-notes">'+esc(item.notes)+'</div>':'  ';
+  renderDetShots();
+  openDet('det-list');
+}
+
+function renderDetShots(){
+  const item=getItem();if(!item)return;
+  const el=document.getElementById('det-shots'),empty=document.getElementById('det-shots-empty');
+  const done=item.shots.filter(x=>x.done).length;
+  document.getElementById('det-shot-count').textContent=item.shots.length+' plan'+(item.shots.length!==1?'s':'')+ ' \u00b7 '+done+' film\u00e9'+(done!==1?'s':'');
+  if(!item.shots.length){el.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  el.innerHTML=item.shots.map((shot,i)=>'<div class="shot-item '+(shot.done?'done-item':'')+ '"><div class="shot-chk '+(shot.done?'done':'')+ '" data-idx="'+i+'"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="shot-info"><div class="shot-name">'+esc(shot.desc)+'</div><div class="shot-tags"><span class="shot-tag">'+esc(shot.type)+'</span><span class="shot-tag">'+esc(shot.mvt)+'</span>'+(shot.notes?'<span class="shot-tag" style="font-style:italic">'+esc(shot.notes)+'</span>':'')+ '</div></div><button class="shot-del" data-idx="'+i+'">&#215;</button></div>').join('');
+  // Event delegation
+  el.onclick=function(e){
+    const chk=e.target.closest('.shot-chk');
+    const del=e.target.closest('.shot-del');
+    if(chk){const i=parseInt(chk.dataset.idx);item.shots[i].done=!item.shots[i].done;save();renderDetShots();renderLists();}
+    if(del){const i=parseInt(del.dataset.idx);item.shots.splice(i,1);save();renderDetShots();renderLists();toast('Plan supprim\u00e9');}
+  };
+}
+
+/* ── ADD SHOT MODAL ── */
+document.getElementById('det-add-shot-btn').addEventListener('click',function(){
+  document.getElementById('msh-desc').value='';
+  document.getElementById('msh-notes').value='';
+  openModal('m-shot');
+});
+document.getElementById('msh-cancel').addEventListener('click',()=>closeModal('m-shot'));
+document.getElementById('msh-save').addEventListener('click',saveShot);
+function saveShot(){
+  const desc=document.getElementById('msh-desc').value.trim();
+  if(!desc){toast('Description requise');return;}
+  const item=getItem();
+  if(!item){toast('Erreur: ouvre un tournage d\'abord');return;}
+  item.shots.push({desc,type:document.getElementById('msh-type').value,mvt:document.getElementById('msh-mvt').value,notes:document.getElementById('msh-notes').value.trim(),done:false});
+  save();closeModal('m-shot');renderDetShots();renderLists();toast('Plan ajout\u00e9');
+}
+
+/* ── DELETE LIST ── */
+document.getElementById('det-list-back').addEventListener('click',()=>closeDet('det-list'));
+document.getElementById('det-del-list-btn').addEventListener('click',function(){
+  if(!confirm('Supprimer cette liste et tous ses plans?'))return;
+  if(S.curListType==='shoot')S.shoots=S.shoots.filter(s=>s.id!==S.curListId);
+  else S.locations=S.locations.filter(l=>l.id!==S.curListId);
+  save();closeDet('det-list');renderLists();toast('Supprim\u00e9');
+});
+
+/* ── GALLERY ── */
+let pendingTags=[];
+document.getElementById('mg-file').addEventListener('change',function(){
+  const f=this.files[0];if(!f)return;
+  const r=new FileReader();r.onload=e=>{S.galImg=e.target.result;document.getElementById('mg-prev').src=e.target.result;document.getElementById('mg-prev-wrap').style.display='block';};r.readAsDataURL(f);
+});
+document.getElementById('mg-tag-add').addEventListener('click',addGalTag);
+document.getElementById('mg-tag-in').addEventListener('keydown',e=>{if(e.key==='Enter')addGalTag();});
+function addGalTag(){const inp=document.getElementById('mg-tag-in');const val=inp.value.trim().toLowerCase();if(!val)return;val.split(',').map(v=>v.trim()).filter(Boolean).forEach(t=>{if(!pendingTags.includes(t))pendingTags.push(t);});inp.value='';renderPendingTags();}
+function renderPendingTags(){document.getElementById('mg-chips').innerHTML=pendingTags.map((t,i)=>'<div class="tag-chip" data-i="'+i+'">'+esc(t)+'<span style="opacity:.5;margin-left:2px">&#215;</span></div>').join('');document.getElementById('mg-chips').onclick=function(e){const chip=e.target.closest('.tag-chip');if(chip){pendingTags.splice(parseInt(chip.dataset.i),1);renderPendingTags();}};}
+document.getElementById('mg-cancel').addEventListener('click',()=>closeModal('m-gal'));
+document.getElementById('mg-save').addEventListener('click',saveGal);
+function saveGal(){
+  const title=document.getElementById('mg-title').value.trim();
+  if(!title){toast('Titre requis');return;}
+  S.gallery.unshift({id:Date.now()+'',title,img:S.galImg||null,tags:[...pendingTags],createdAt:new Date().toLocaleDateString('fr-CA')});
+  save();closeModal('m-gal');pendingTags=[];S.galImg=null;renderGallery();toast('Image ajout\u00e9e');
+}
+document.getElementById('gal-search').addEventListener('input',function(){renderGallery(this.value);});
+function renderGallery(filter=''){
+  const grid=document.getElementById('gal-grid'),empty=document.getElementById('gal-empty');
+  let items=S.gallery;
+  if(filter){const f=filter.toLowerCase();items=items.filter(g=>g.title.toLowerCase().includes(f)||g.tags.some(t=>t.includes(f)));}
+  if(!items.length){grid.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  grid.innerHTML=items.map(g=>'<div class="gal-item" data-id="'+g.id+'">'+(g.img?'<img class="gal-img" src="'+g.img+'" loading="lazy">':'<div class="gal-img-ph"><svg viewBox="0 0 24 24" fill="none" stroke="var(--w3)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" width="28" height="28"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></div>')+'<div class="gal-info"><div class="gal-name">'+esc(g.title)+'</div><div class="gal-tags">'+g.tags.slice(0,3).map(t=>'<span class="gal-tag">'+esc(t)+'</span>').join('')+(g.tags.length>3?'<span class="gal-tag">+'+(g.tags.length-3)+'</span>':'')+'</div></div></div>').join('');
+  grid.onclick=function(e){const item=e.target.closest('.gal-item');if(item)openGalDet(item.dataset.id);};
+}
+document.getElementById('det-gal-back').addEventListener('click',()=>closeDet('det-gal'));
+document.getElementById('det-del-gal-btn').addEventListener('click',function(){
+  if(!confirm('Supprimer cette image?'))return;
+  S.gallery=S.gallery.filter(g=>g.id!==S.curGalId);save();closeDet('det-gal');renderGallery();toast('Image supprim\u00e9e');
+});
+function openGalDet(id){
+  const g=S.gallery.find(x=>x.id===id);if(!g)return;S.curGalId=id;
+  document.getElementById('det-gal-title').textContent=g.title;
+  document.getElementById('det-gal-img-wrap').innerHTML=g.img?'<img src="'+g.img+'" style="width:100%;border-radius:var(--r2);max-height:300px;object-fit:cover;display:block">':'<div style="width:100%;height:180px;background:var(--bg2);border-radius:var(--r2);display:flex;align-items:center;justify-content:center;border:1px solid var(--line)"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--w3)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></div>';
+  document.getElementById('det-gal-tags').innerHTML=g.tags.length?'<div style="display:flex;flex-wrap:wrap;gap:5px">'+g.tags.map(t=>'<span style="padding:5px 10px;background:var(--bg2);border:1px solid var(--line2);border-radius:2px;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--w2)">'+esc(t)+'</span>').join('')+'</div>':'  ';
+  document.getElementById('det-gal-date').textContent=g.createdAt;openDet('det-gal');
+}
+document.getElementById('det-idea-back').addEventListener('click',()=>closeDet('det-idea'));
+
+/* ── IDEAS — SVG animés ── */
+const MOVEMENTS=[
+{title:"Walk & Talk",sub:"Opérateur suit le sujet",type:"Handheld",
+desc:"L'opérateur marche derrière ou devant le sujet en maintenant le cadrage. Crée une proximité authentique. Le léger bougé naturel ajoute de la vie à l'image.",
+svg:`<svg viewBox="0 0 200 110" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+<rect width="200" height="110" fill="#0a0a0c"/>
+<line x1="10" y1="88" x2="190" y2="88" stroke="#1e1e26" stroke-width="1.5"/>
+<!-- Subject walking -->
+<g transform="translate(130,20)">
+  <animateTransform attributeName="transform" type="translate" values="130,20;140,20;130,20" dur="2s" repeatCount="indefinite"/>
+  <circle cy="8" r="7" fill="none" stroke="#666" stroke-width="1.5"/>
+  <line y1="15" y2="40" stroke="#666" stroke-width="1.5"/>
+  <line x1="-8" y1="22" x2="8" y2="28" stroke="#666" stroke-width="1.5"/>
+  <line y1="40" x2="-8" y2="60" stroke="#666" stroke-width="1.5"/>
+  <line y1="40" x2="8" y2="68" stroke="#666" stroke-width="1.5">
+    <animateTransform attributeName="transform" type="rotate" values="0,0,40;15,0,40;0,0,40;-15,0,40;0,0,40" dur="1s" repeatCount="indefinite"/>
+  </line>
+</g>
+<!-- Camera operator -->
+<g transform="translate(60,22)">
+  <circle cy="8" r="7" fill="none" stroke="#f5f5f0" stroke-width="1.5"/>
+  <line y1="15" y2="40" stroke="#f5f5f0" stroke-width="1.5"/>
+  <line x1="-8" y1="22" x2="8" y2="28" stroke="#f5f5f0" stroke-width="1.5"/>
+  <line y1="40" x2="-8" y2="68" stroke="#f5f5f0" stroke-width="1.5"/>
+  <line y1="40" x2="8" y2="60" stroke="#f5f5f0" stroke-width="1.5"/>
+  <!-- Camera -->
+  <rect x="9" y="18" width="18" height="11" rx="2" fill="none" stroke="#f5f5f0" stroke-width="1.5"/>
+  <rect x="13" y="15" width="6" height="4" rx="1" fill="none" stroke="#f5f5f0" stroke-width="1"/>
+</g>
+<!-- Arrow -->
+<line x1="84" y1="60" x2="115" y2="60" stroke="#f5f5f0" stroke-width="1.2" stroke-dasharray="4,3" opacity="0.6">
+  <animate attributeName="opacity" values="0.3;0.8;0.3" dur="1.5s" repeatCount="indefinite"/>
+</line>
+<polygon points="115,57 122,60 115,63" fill="#f5f5f0" opacity="0.6"/>
+<text x="100" y="102" text-anchor="middle" fill="#444" font-size="8" font-family="Helvetica Neue,sans-serif" letter-spacing="1.5" font-weight="700">SUIVI HANDHELD</text>
+</svg>`},
+
+{title:"Over the Shoulder",sub:"Caméra par-dessus l'épaule",type:"Handheld",
+desc:"La caméra repose sur ou près de l'épaule, filmant par-dessus le personnage au premier plan vers le sujet. Donne un point de vue engagé et personnel.",
+svg:`<svg viewBox="0 0 200 110" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+<rect width="200" height="110" fill="#0a0a0c"/>
+<!-- Operator back (large, foreground) -->
+<ellipse cx="72" cy="65" rx="28" ry="18" fill="#1a1a22" stroke="#333" stroke-width="1"/>
+<circle cx="72" cy="38" r="14" fill="#1a1a22" stroke="#333" stroke-width="1"/>
+<!-- Camera on shoulder -->
+<rect x="88" y="44" width="20" height="12" rx="2" fill="none" stroke="#f5f5f0" stroke-width="1.5"/>
+<rect x="92" y="40" width="7" height="5" rx="1" fill="none" stroke="#f5f5f0" stroke-width="1"/>
+<!-- Subject facing -->
+<g transform="translate(152,28)">
+  <circle cy="12" r="10" fill="#222" stroke="#888" stroke-width="1.5"/>
+  <rect x="-10" y="22" width="20" height="32" rx="2" fill="#1a1a1a" stroke="#888" stroke-width="1.2"/>
+  <!-- Subtle face movement -->
+  <circle cy="10" r="10" fill="#1e1e26" stroke="none">
+    <animate attributeName="opacity" values="0;0.3;0" dur="3s" repeatCount="indefinite"/>
+  </circle>
+</g>
+<!-- Eyeline -->
+<line x1="78" y1="40" x2="142" y2="40" stroke="#f5f5f0" stroke-width="0.8" stroke-dasharray="3,5" opacity="0.25"/>
+<!-- Lens direction -->
+<line x1="108" y1="50" x2="140" y2="46" stroke="#f5f5f0" stroke-width="1" stroke-dasharray="3,4" opacity="0.5">
+  <animate attributeName="opacity" values="0.2;0.6;0.2" dur="2s" repeatCount="indefinite"/>
+</line>
+<text x="100" y="102" text-anchor="middle" fill="#444" font-size="8" font-family="Helvetica Neue,sans-serif" letter-spacing="1.5" font-weight="700">OVER THE SHOULDER</text>
+</svg>`},
+
+{title:"Low Angle",sub:"Angle bas, caméra au sol",type:"Handheld",
+desc:"Opérateur accroupi ou au sol, caméra tenue très bas. Donne de la puissance et de la présence au sujet. Idéal pour les pieds, les déplacements au ras du sol.",
+svg:`<svg viewBox="0 0 200 110" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+<rect width="200" height="110" fill="#0a0a0c"/>
+<line x1="10" y1="90" x2="190" y2="90" stroke="#1e1e26" stroke-width="1.5"/>
+<!-- Tall subject from below -->
+<rect x="88" y="5" width="24" height="85" rx="3" fill="#141420" stroke="#555" stroke-width="1.2"/>
+<circle cx="100" cy="0" r="0" fill="#555"/>
+<!-- Ground shadow -->
+<ellipse cx="100" cy="90" rx="18" ry="4" fill="#111" opacity="0.6"/>
+<!-- Operator crouched low -->
+<circle cx="40" cy="75" r="7" fill="none" stroke="#f5f5f0" stroke-width="1.5"/>
+<line x1="40" y1="82" x2="40" y2="90" stroke="#f5f5f0" stroke-width="1.5"/>
+<line x1="40" y1="82" x2="30" y2="90" stroke="#f5f5f0" stroke-width="1.5"/>
+<line x1="40" y1="82" x2="50" y2="88" stroke="#f5f5f0" stroke-width="1.5"/>
+<!-- Camera held low -->
+<rect x="46" y="80" width="18" height="10" rx="2" fill="none" stroke="#f5f5f0" stroke-width="1.5"/>
+<circle cx="64" cy="85" r="4" fill="none" stroke="#f5f5f0" stroke-width="1.2"/>
+<!-- Angle arrow going up -->
+<line x1="64" y1="85" x2="87" y2="40" stroke="#f5f5f0" stroke-width="1" stroke-dasharray="3,4" opacity="0.5">
+  <animate attributeName="opacity" values="0.2;0.7;0.2" dur="1.8s" repeatCount="indefinite"/>
+</line>
+<polygon points="85,35 90,44 80,44" fill="#f5f5f0" opacity="0.5"/>
+<text x="100" y="104" text-anchor="middle" fill="#444" font-size="8" font-family="Helvetica Neue,sans-serif" letter-spacing="1.5" font-weight="700">LOW ANGLE</text>
+</svg>`},
+
+{title:"Crash Zoom",sub:"Zoom rapide sur le visage",type:"Handheld",
+desc:"Zoom in ou out très rapide créant un choc visuel intense. Signature de certains documentaires et films d'action. Peut être utilisé pour l'effet dramatique ou comique.",
+svg:`<svg viewBox="0 0 200 110" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+<rect width="200" height="110" fill="#0a0a0c"/>
+<!-- Concentric frames zooming in -->
+<rect x="10" y="8" width="180" height="88" rx="2" fill="none" stroke="#222" stroke-width="1">
+  <animate attributeName="stroke-width" values="1;0.5;1" dur="1.2s" repeatCount="indefinite"/>
+</rect>
+<rect x="30" y="18" width="140" height="68" rx="1" fill="none" stroke="#333" stroke-width="1.2">
+  <animate attributeName="x" values="30;50;30" dur="1.2s" repeatCount="indefinite"/>
+  <animate attributeName="y" values="18;28;18" dur="1.2s" repeatCount="indefinite"/>
+  <animate attributeName="width" values="140;100;140" dur="1.2s" repeatCount="indefinite"/>
+  <animate attributeName="height" values="68;48;68" dur="1.2s" repeatCount="indefinite"/>
+</rect>
+<rect x="55" y="30" width="90" height="44" rx="1" fill="none" stroke="#f5f5f0" stroke-width="1.8">
+  <animate attributeName="x" values="55;72;55" dur="1.2s" repeatCount="indefinite"/>
+  <animate attributeName="y" values="30;38;30" dur="1.2s" repeatCount="indefinite"/>
+  <animate attributeName="width" values="90;56;90" dur="1.2s" repeatCount="indefinite"/>
+  <animate attributeName="height" values="44;28;44" dur="1.2s" repeatCount="indefinite"/>
+</rect>
+<!-- Subject face -->
+<circle cx="100" cy="52" r="14" fill="#1e1a16" stroke="#888" stroke-width="1.2"/>
+<circle cx="94" cy="48" r="3" fill="#333"/>
+<circle cx="106" cy="48" r="3" fill="#333"/>
+<!-- Speed lines -->
+<line x1="100" y1="52" x2="20" y2="15" stroke="#222" stroke-width="1" opacity="0.4"/>
+<line x1="100" y1="52" x2="180" y2="15" stroke="#222" stroke-width="1" opacity="0.4"/>
+<line x1="100" y1="52" x2="20" y2="90" stroke="#222" stroke-width="1" opacity="0.4"/>
+<line x1="100" y1="52" x2="180" y2="90" stroke="#222" stroke-width="1" opacity="0.4"/>
+<text x="100" y="104" text-anchor="middle" fill="#444" font-size="8" font-family="Helvetica Neue,sans-serif" letter-spacing="1.5" font-weight="700">CRASH ZOOM</text>
+</svg>`},
+
+{title:"Hip Level",sub:"Caméra à la hanche",type:"Handheld",
+desc:"Caméra tenue à la hanche sans regarder dans le viseur. Angle inhabituel et spontané. Idéal pour les foules, marchés, tournage discret en rue.",
+svg:`<svg viewBox="0 0 200 110" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+<rect width="200" height="110" fill="#0a0a0c"/>
+<line x1="10" y1="88" x2="190" y2="88" stroke="#1e1e26" stroke-width="1.5"/>
+<!-- Operator full body -->
+<circle cx="55" cy="18" r="9" fill="none" stroke="#f5f5f0" stroke-width="1.5"/>
+<line x1="55" y1="27" x2="55" y2="60" stroke="#f5f5f0" stroke-width="1.5"/>
+<line x1="55" y1="60" x2="44" y2="88" stroke="#f5f5f0" stroke-width="1.5"/>
+<line x1="55" y1="60" x2="66" y2="88" stroke="#f5f5f0" stroke-width="1.5"/>
+<line x1="55" y1="38" x2="44" y2="52" stroke="#f5f5f0" stroke-width="1.5"/>
+<line x1="55" y1="38" x2="68" y2="50" stroke="#f5f5f0" stroke-width="1.5"/>
+<!-- Camera at hip -->
+<rect x="66" y="54" width="20" height="11" rx="2" fill="none" stroke="#f5f5f0" stroke-width="1.5"/>
+<circle cx="86" cy="59" r="4" fill="none" stroke="#f5f5f0" stroke-width="1.2"/>
+<!-- Hip level indicator line -->
+<line x1="30" y1="59" x2="65" y2="59" stroke="#444" stroke-width="0.8" stroke-dasharray="2,4"/>
+<!-- Crowd legs only (hip level sees legs) -->
+<g opacity="0.7">
+  <line x1="110" y1="88" x2="112" y2="55" stroke="#555" stroke-width="3"/><line x1="120" y1="88" x2="118" y2="55" stroke="#555" stroke-width="3"/>
+  <line x1="130" y1="88" x2="132" y2="58" stroke="#666" stroke-width="3"/><line x1="140" y1="88" x2="138" y2="58" stroke="#666" stroke-width="3"/>
+  <line x1="150" y1="88" x2="152" y2="52" stroke="#555" stroke-width="3"/><line x1="160" y1="88" x2="158" y2="52" stroke="#555" stroke-width="3"/>
+  <line x1="170" y1="88" x2="172" y2="56" stroke="#444" stroke-width="3"/><line x1="178" y1="88" x2="176" y2="56" stroke="#444" stroke-width="3"/>
+</g>
+<!-- Direction arrow -->
+<line x1="90" y1="59" x2="106" y2="59" stroke="#f5f5f0" stroke-width="1" stroke-dasharray="3,3" opacity="0.5">
+  <animate attributeName="opacity" values="0.2;0.6;0.2" dur="1.6s" repeatCount="indefinite"/>
+</line>
+<text x="100" y="102" text-anchor="middle" fill="#444" font-size="8" font-family="Helvetica Neue,sans-serif" letter-spacing="1.5" font-weight="700">HIP LEVEL</text>
+</svg>`},
+
+{title:"Whip Pan",sub:"Panoramique ultra-rapide",type:"Handheld",
+desc:"Rotation horizontale extrêmement rapide créant un flou de mouvement entre deux plans. Utilisé pour les transitions dynamiques ou pour l'énergie visuelle.",
+svg:`<svg viewBox="0 0 200 110" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+<rect width="200" height="110" fill="#0a0a0c"/>
+<!-- Scene A (left, sharp) -->
+<rect x="5" y="8" width="55" height="88" rx="2" fill="#111118"/>
+<circle cx="32" cy="30" r="10" fill="#1e1e28" stroke="#666" stroke-width="1.2"/>
+<rect x="22" y="40" width="20" height="44" rx="2" fill="#1a1a22" stroke="#555" stroke-width="1"/>
+<!-- Scene B (right, sharp) -->
+<rect x="140" y="8" width="55" height="88" rx="2" fill="#0e1118"/>
+<circle cx="167" cy="28" r="10" fill="#1a1e28" stroke="#6688aa" stroke-width="1.2"/>
+<rect x="157" y="38" width="20" height="50" rx="2" fill="#141824" stroke="#4466aa" stroke-width="1"/>
+<!-- Center blur smear - animated sweep -->
+<rect x="60" y="8" width="80" height="88" fill="#0d0d14"/>
+<rect y1="0">
+  <animate attributeName="x" values="60;62;60" dur="0.8s" repeatCount="indefinite"/>
+</rect>
+<!-- Horizontal blur lines -->
+<line x1="60" y1="22" x2="140" y2="22" stroke="#2a2a38" stroke-width="3" opacity="0.8"/>
+<line x1="60" y1="34" x2="140" y2="34" stroke="#333340" stroke-width="4"/>
+<line x1="60" y1="48" x2="140" y2="48" stroke="#f5f5f0" stroke-width="2" opacity="0.15"/>
+<line x1="60" y1="62" x2="140" y2="62" stroke="#333340" stroke-width="4"/>
+<line x1="60" y1="76" x2="140" y2="76" stroke="#2a2a38" stroke-width="3" opacity="0.8"/>
+<!-- Sweep arrow -->
+<g>
+  <animateTransform attributeName="transform" type="translate" values="0,0;10,0;0,0" dur="0.8s" repeatCount="indefinite"/>
+  <line x1="70" y1="52" x2="128" y2="52" stroke="#f5f5f0" stroke-width="1.5" opacity="0.4"/>
+  <polygon points="128,49 136,52 128,55" fill="#f5f5f0" opacity="0.5"/>
+</g>
+<text x="100" y="104" text-anchor="middle" fill="#444" font-size="8" font-family="Helvetica Neue,sans-serif" letter-spacing="1.5" font-weight="700">WHIP PAN</text>
+</svg>`},
+
+{title:"Dutch Angle",sub:"Caméra inclinée",type:"Handheld",
+desc:"La caméra est délibérément inclinée sur son axe de roulis. Crée un sentiment d'instabilité, de danger ou de désorientation psychologique. Signature du film noir.",
+svg:`<svg viewBox="0 0 200 110" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+<rect width="200" height="110" fill="#0a0a0c"/>
+<!-- Horizon (true horizontal) -->
+<line x1="10" y1="55" x2="190" y2="55" stroke="#1e1e26" stroke-width="1" stroke-dasharray="4,6" opacity="0.5"/>
+<text x="12" y="51" fill="#333" font-size="7" font-family="Helvetica Neue,sans-serif">horizon</text>
+<!-- Tilted frame -->
+<g transform="translate(100,55) rotate(-18) translate(-60,-38)">
+  <rect width="120" height="76" rx="2" fill="none" stroke="#f5f5f0" stroke-width="1.8"/>
+  <!-- thirds grid inside -->
+  <line x1="40" y1="0" x2="40" y2="76" stroke="#222" stroke-width="0.8"/>
+  <line x1="80" y1="0" x2="80" y2="76" stroke="#222" stroke-width="0.8"/>
+  <line x1="0" y1="25" x2="120" y2="25" stroke="#222" stroke-width="0.8"/>
+  <line x1="0" y1="51" x2="120" y2="51" stroke="#222" stroke-width="0.8"/>
+  <!-- Figure inside -->
+  <circle cx="60" cy="18" r="8" fill="none" stroke="#888" stroke-width="1.2"/>
+  <rect x="52" y="26" width="16" height="36" rx="2" fill="none" stroke="#888" stroke-width="1"/>
+</g>
+<!-- Angle arc indicator -->
+<path d="M 100 55 L 100 30" stroke="#555" stroke-width="0.8"/>
+<path d="M 100 55 L 117 34" stroke="#f5f5f0" stroke-width="0.8" opacity="0.5"/>
+<path d="M 100 38 A 17 17 0 0 1 109 30" fill="none" stroke="#f5f5f0" stroke-width="1" opacity="0.4"/>
+<text x="112" y="34" fill="#f5f5f0" font-size="8" font-family="Helvetica Neue,sans-serif" opacity="0.5">18°</text>
+<text x="100" y="104" text-anchor="middle" fill="#444" font-size="8" font-family="Helvetica Neue,sans-serif" letter-spacing="1.5" font-weight="700">DUTCH ANGLE</text>
+</svg>`},
+
+{title:"Push In",sub:"Avance physique vers le sujet",type:"Handheld",
+desc:"L'opérateur avance physiquement vers le sujet. Crée une tension ou une intimité croissante. Plus organique qu'un dolly — la perspective change réellement.",
+svg:`<svg viewBox="0 0 200 110" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+<rect width="200" height="110" fill="#0a0a0c"/>
+<line x1="10" y1="88" x2="190" y2="88" stroke="#1e1e26" stroke-width="1.5"/>
+<!-- Subject (static) -->
+<circle cx="155" cy="22" r="10" fill="none" stroke="#888" stroke-width="1.5"/>
+<rect x="145" y="32" width="20" height="44" rx="2" fill="none" stroke="#888" stroke-width="1.2"/>
+<!-- Operator pos 1 (far, ghost) -->
+<g opacity="0.25">
+  <circle cx="25" cy="28" r="7" fill="none" stroke="#f5f5f0" stroke-width="1.2"/>
+  <line x1="25" y1="35" x2="25" y2="55" stroke="#f5f5f0" stroke-width="1.2"/>
+  <rect x="30" y="36" width="14" height="8" rx="1" fill="none" stroke="#f5f5f0" stroke-width="1"/>
+</g>
+<!-- Operator pos 2 (closer, ghost) -->
+<g opacity="0.5">
+  <circle cx="70" cy="28" r="7" fill="none" stroke="#f5f5f0" stroke-width="1.2"/>
+  <line x1="70" y1="35" x2="70" y2="55" stroke="#f5f5f0" stroke-width="1.2"/>
+  <rect x="75" y="36" width="14" height="8" rx="1" fill="none" stroke="#f5f5f0" stroke-width="1"/>
+</g>
+<!-- Operator pos 3 (current, sharp) - animated -->
+<g>
+  <animateTransform attributeName="transform" type="translate" values="0,0;5,0;0,0" dur="2s" repeatCount="indefinite"/>
+  <circle cx="112" cy="28" r="7" fill="none" stroke="#f5f5f0" stroke-width="1.5"/>
+  <line x1="112" y1="35" x2="112" y2="55" stroke="#f5f5f0" stroke-width="1.5"/>
+  <rect x="117" y="36" width="16" height="10" rx="1" fill="none" stroke="#f5f5f0" stroke-width="1.5"/>
+  <circle cx="133" cy="41" r="4" fill="none" stroke="#f5f5f0" stroke-width="1.2"/>
+  <line x1="112" y1="55" x2="102" y2="88" stroke="#f5f5f0" stroke-width="1.5"/>
+  <line x1="112" y1="55" x2="122" y2="88" stroke="#f5f5f0" stroke-width="1.5"/>
+</g>
+<!-- Movement arrow -->
+<line x1="30" y1="72" x2="108" y2="72" stroke="#f5f5f0" stroke-width="1" stroke-dasharray="4,3" opacity="0.4">
+  <animate attributeName="opacity" values="0.2;0.5;0.2" dur="2s" repeatCount="indefinite"/>
+</line>
+<polygon points="108,69 115,72 108,75" fill="#f5f5f0" opacity="0.4"/>
+<text x="100" y="104" text-anchor="middle" fill="#444" font-size="8" font-family="Helvetica Neue,sans-serif" letter-spacing="1.5" font-weight="700">PUSH IN</text>
+</svg>`},
+
+{title:"Circular Walk",sub:"Tour du sujet à pied",type:"Handheld",
+desc:"L'opérateur tourne autour du sujet en marchant. Plus organique qu'un dolly circulaire. Crée de l'énergie et révèle l'environnement progressivement.",
+svg:`<svg viewBox="0 0 200 110" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+<rect width="200" height="110" fill="#0a0a0c"/>
+<!-- Subject at center -->
+<circle cx="100" cy="52" r="10" fill="#1e1e26" stroke="#888" stroke-width="1.5"/>
+<line x1="100" y1="62" x2="100" y2="80" stroke="#888" stroke-width="1.5"/>
+<!-- Orbit path -->
+<ellipse cx="100" cy="52" rx="52" ry="36" fill="none" stroke="#222" stroke-width="1" stroke-dasharray="4,4"/>
+<!-- Camera operator orbiting -->
+<g>
+  <animateTransform attributeName="transform" type="rotate" values="0,100,52;360,100,52" dur="5s" repeatCount="indefinite"/>
+  <circle cx="152" cy="52" r="6" fill="none" stroke="#f5f5f0" stroke-width="1.5"/>
+  <rect x="156" y="50" width="14" height="9" rx="1" fill="none" stroke="#f5f5f0" stroke-width="1.5"/>
+  <circle cx="170" cy="54" r="3.5" fill="none" stroke="#f5f5f0" stroke-width="1.2"/>
+</g>
+<!-- Direction arrow on orbit -->
+<path d="M 148 20 A 52 36 0 0 0 118 17" fill="none" stroke="#f5f5f0" stroke-width="1.2" opacity="0.4"/>
+<polygon points="116,14 111,20 119,21" fill="#f5f5f0" opacity="0.4"/>
+<text x="100" y="104" text-anchor="middle" fill="#444" font-size="8" font-family="Helvetica Neue,sans-serif" letter-spacing="1.5" font-weight="700">CIRCULAR WALK</text>
+</svg>`},
+
+{title:"Rack Focus",sub:"Changement de mise au point",type:"Handheld",
+desc:"Changement de mise au point d'un sujet à un autre pendant le plan. Le flou passe d'un plan à l'autre, guidant l'attention du spectateur vers un élément révélé.",
+svg:`<svg viewBox="0 0 200 110" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+<rect width="200" height="110" fill="#0a0a0c"/>
+<!-- Background subject (sharp → blurred) -->
+<g>
+  <rect x="118" y="15" width="30" height="62" rx="2" fill="none" stroke="#888" stroke-width="1.5">
+    <animate attributeName="stroke-width" values="1.5;0.5;0.5;1.5;1.5" dur="3s" repeatCount="indefinite"/>
+    <animate attributeName="stroke" values="#888;#333;#333;#888;#888" dur="3s" repeatCount="indefinite"/>
+  </rect>
+  <circle cx="133" cy="10" r="8" fill="none" stroke="#888" stroke-width="1.5">
+    <animate attributeName="stroke-width" values="1.5;0.5;0.5;1.5;1.5" dur="3s" repeatCount="indefinite"/>
+    <animate attributeName="stroke" values="#888;#333;#333;#888;#888" dur="3s" repeatCount="indefinite"/>
+  </circle>
+</g>
+<!-- Foreground subject (blurred → sharp) -->
+<g>
+  <rect x="52" y="10" width="34" height="70" rx="2" fill="none" stroke="#333" stroke-width="0.8">
+    <animate attributeName="stroke-width" values="0.8;1.8;1.8;0.8;0.8" dur="3s" repeatCount="indefinite"/>
+    <animate attributeName="stroke" values="#333;#f5f5f0;#f5f5f0;#333;#333" dur="3s" repeatCount="indefinite"/>
+  </rect>
+  <circle cx="69" cy="5" r="8" fill="none" stroke="#333" stroke-width="0.8">
+    <animate attributeName="stroke-width" values="0.8;1.8;1.8;0.8;0.8" dur="3s" repeatCount="indefinite"/>
+    <animate attributeName="stroke" values="#333;#f5f5f0;#f5f5f0;#333;#333" dur="3s" repeatCount="indefinite"/>
+  </circle>
+</g>
+<!-- Focus plane indicator -->
+<line x1="69" y1="5" x2="69" y2="90" stroke="#f5f5f0" stroke-width="0.8" stroke-dasharray="2,4" opacity="0.2">
+  <animate attributeName="x1" values="69;133;133;69;69" dur="3s" repeatCount="indefinite"/>
+  <animate attributeName="x2" values="69;133;133;69;69" dur="3s" repeatCount="indefinite"/>
+  <animate attributeName="opacity" values="0.2;0.4;0.4;0.2;0.2" dur="3s" repeatCount="indefinite"/>
+</line>
+<!-- Arrow -->
+<line x1="90" y1="52" x2="115" y2="52" stroke="#f5f5f0" stroke-width="1" stroke-dasharray="4,3" opacity="0.3">
+  <animate attributeName="opacity" values="0.1;0.5;0.1" dur="3s" repeatCount="indefinite"/>
+</line>
+<polygon points="115,49 122,52 115,55" fill="#f5f5f0" opacity="0.3"/>
+<text x="100" y="104" text-anchor="middle" fill="#444" font-size="8" font-family="Helvetica Neue,sans-serif" letter-spacing="1.5" font-weight="700">RACK FOCUS</text>
+</svg>`},
+];
+
+const COMPOSITIONS=[
+{title:"Règle des tiers",sub:"Placement aux intersections",type:"Composition",
+desc:"Diviser l'image en 9 zones égales. Placer les éléments clés aux 4 intersections crée une composition naturellement dynamique et équilibrée. Évite le sujet centré.",
+svg:`<svg viewBox="0 0 200 110" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+<rect width="200" height="110" fill="#0c1018"/>
+<!-- Sky gradient -->
+<defs><linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0c1820"/><stop offset="100%" stop-color="#1a2c3a"/></linearGradient>
+<linearGradient id="gnd1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a1408"/><stop offset="100%" stop-color="#0a0c08"/></linearGradient></defs>
+<rect width="200" height="74" fill="url(#sky1)"/>
+<rect y="74" width="200" height="36" fill="url(#gnd1)"/>
+<!-- Horizon glow -->
+<rect y="70" width="200" height="8" fill="#c86020" opacity="0.2"/>
+<!-- Mountains -->
+<polygon points="0,74 40,42 80,74" fill="#0a1018"/>
+<polygon points="50,74 95,35 140,74" fill="#0c1420"/>
+<polygon points="120,74 165,45 200,74" fill="#080e16"/>
+<!-- Grid lines -->
+<line x1="66" y1="0" x2="66" y2="110" stroke="#f5f5f0" stroke-width="0.5" opacity="0.12" stroke-dasharray="2,4"/>
+<line x1="133" y1="0" x2="133" y2="110" stroke="#f5f5f0" stroke-width="0.5" opacity="0.12" stroke-dasharray="2,4"/>
+<line x1="0" y1="37" x2="200" y2="37" stroke="#f5f5f0" stroke-width="0.5" opacity="0.12" stroke-dasharray="2,4"/>
+<line x1="0" y1="74" x2="200" y2="74" stroke="#f5f5f0" stroke-width="0.5" opacity="0.12" stroke-dasharray="2,4"/>
+<!-- Subject at left third intersection -->
+<line x1="66" y1="40" x2="66" y2="80" stroke="#ccc" stroke-width="2"/>
+<circle cx="66" cy="37" r="5" fill="#888" stroke="#ccc" stroke-width="1"/>
+<!-- Active intersection dot -->
+<circle cx="66" cy="37" r="3" fill="#f5f5f0">
+  <animate attributeName="r" values="3;5;3" dur="2s" repeatCount="indefinite"/>
+  <animate attributeName="opacity" values="1;0.5;1" dur="2s" repeatCount="indefinite"/>
+</circle>
+<circle cx="133" cy="37" r="2" fill="#555"/>
+<circle cx="66" cy="74" r="2" fill="#555"/>
+<circle cx="133" cy="74" r="2" fill="#555"/>
+<text x="100" y="105" text-anchor="middle" fill="#444" font-size="8" font-family="Helvetica Neue,sans-serif" letter-spacing="1.5" font-weight="700">RÈGLE DES TIERS</text>
+</svg>`},
+
+{title:"Lignes directrices",sub:"Guider le regard vers le sujet",type:"Composition",
+desc:"Utiliser les lignes naturelles de l'environnement (route, rail, couloir, rivière) pour guider l'oeil du spectateur vers le sujet principal. Crée profondeur et intention.",
+svg:`<svg viewBox="0 0 200 110" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+<defs><linearGradient id="fog" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1c1c18" stop-opacity="0"/><stop offset="100%" stop-color="#1c1c18" stop-opacity="0.6"/></linearGradient></defs>
+<rect width="200" height="110" fill="#0e0e0c"/>
+<!-- Track bed -->
+<polygon points="0,110 200,110 140,42 60,42" fill="#141410"/>
+<!-- Rails converging -->
+<line x1="10" y1="110" x2="80" y2="42" stroke="#3a3a32" stroke-width="3"/>
+<line x1="190" y1="110" x2="120" y2="42" stroke="#3a3a32" stroke-width="3"/>
+<!-- Ties -->
+<line x1="18" y1="105" x2="182" y2="105" stroke="#2a2a24" stroke-width="2.5"/>
+<line x1="28" y1="97" x2="172" y2="97" stroke="#252520" stroke-width="2"/>
+<line x1="40" y1="88" x2="160" y2="88" stroke="#222218" stroke-width="1.8"/>
+<line x1="52" y1="78" x2="148" y2="78" stroke="#1e1e1a" stroke-width="1.5"/>
+<line x1="64" y1="68" x2="136" y2="68" stroke="#1a1a16" stroke-width="1.2"/>
+<line x1="74" y1="58" x2="126" y2="58" stroke="#161612" stroke-width="1"/>
+<!-- Fog/mist -->
+<rect width="200" height="50" fill="url(#fog)"/>
+<!-- Vanishing point light -->
+<circle cx="100" cy="42" r="3" fill="#f5f5f0" opacity="0.6">
+  <animate attributeName="opacity" values="0.4;0.8;0.4" dur="2s" repeatCount="indefinite"/>
+  <animate attributeName="r" values="3;5;3" dur="2s" repeatCount="indefinite"/>
+</circle>
+<!-- Leading arrows subtle -->
+<line x1="35" y1="90" x2="90" y2="52" stroke="#f5f5f0" stroke-width="0.8" opacity="0.2"/>
+<line x1="165" y1="90" x2="110" y2="52" stroke="#f5f5f0" stroke-width="0.8" opacity="0.2"/>
+<text x="100" y="105" text-anchor="middle" fill="#444" font-size="8" font-family="Helvetica Neue,sans-serif" letter-spacing="1.5" font-weight="700">LIGNES DIRECTRICES</text>
+</svg>`},
+
+{title:"Cadre dans le cadre",sub:"Encadrement naturel du sujet",type:"Composition",
+desc:"Utiliser des éléments naturels de la scène (porte, fenêtre, arcade, branches) pour créer un second cadre autour du sujet. Ajoute profondeur et dirige l'attention.",
+svg:`<svg viewBox="0 0 200 110" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+<rect width="200" height="110" fill="#050403"/>
+<!-- Dark interior walls -->
+<rect width="200" height="110" fill="#0a0806"/>
+<rect x="0" y="0" width="42" height="110" fill="#080604"/>
+<rect x="158" y="0" width="42" height="110" fill="#080604"/>
+<!-- Door frame -->
+<rect x="42" y="0" width="116" height="110" fill="#1a1208" rx="0"/>
+<rect x="46" y="2" width="108" height="106" fill="#0e0c08" rx="0"/>
+<!-- Warm light spilling through -->
+<defs><radialGradient id="warmlight" cx="50%" cy="40%" r="50%"><stop offset="0%" stop-color="#c87020" stop-opacity="0.25"/><stop offset="100%" stop-color="#c87020" stop-opacity="0"/></radialGradient></defs>
+<rect x="46" y="2" width="108" height="106" fill="url(#warmlight)"/>
+<!-- Subject backlit in doorway -->
+<rect x="88" y="20" width="24" height="74" rx="2" fill="#060402"/>
+<circle cx="100" cy="15" r="9" fill="#080504"/>
+<!-- Rim light glow around subject -->
+<rect x="87" y="19" width="26" height="76" rx="2" fill="none" stroke="#c87020" stroke-width="1" opacity="0.3">
+  <animate attributeName="opacity" values="0.2;0.4;0.2" dur="3s" repeatCount="indefinite"/>
+</rect>
+<!-- Light on floor -->
+<polygon points="60,110 140,110 130,90 70,90" fill="#c87020" opacity="0.06"/>
+<!-- Door frame edges -->
+<line x1="42" y1="0" x2="42" y2="110" stroke="#2a1e10" stroke-width="3"/>
+<line x1="158" y1="0" x2="158" y2="110" stroke="#2a1e10" stroke-width="3"/>
+<text x="100" y="105" text-anchor="middle" fill="#4a3820" font-size="8" font-family="Helvetica Neue,sans-serif" letter-spacing="1.5" font-weight="700">CADRE DANS LE CADRE</text>
+</svg>`},
+
+{title:"Symétrie",sub:"Équilibre visuel fort",type:"Composition",
+desc:"Composer avec une symétrie axiale centrale. Très efficace pour l'architecture et les couloirs. Peut être délibérément rompue pour créer tension ou déséquilibre narratif.",
+svg:`<svg viewBox="0 0 200 110" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+<defs>
+<linearGradient id="ceil" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#181820"/><stop offset="100%" stop-color="#0e0e16"/></linearGradient>
+<linearGradient id="flr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0e0e14"/><stop offset="100%" stop-color="#181820"/></linearGradient>
+<linearGradient id="glow" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8090ff" stop-opacity="0.15"/><stop offset="100%" stop-color="#8090ff" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="200" height="110" fill="#0c0c14"/>
+<!-- Ceiling -->
+<polygon points="0,0 200,0 140,38 60,38" fill="url(#ceil)"/>
+<!-- Floor -->
+<polygon points="0,110 200,110 140,72 60,72" fill="url(#flr)"/>
+<!-- Left wall -->
+<polygon points="0,0 60,38 60,72 0,110" fill="#0e0e16"/>
+<!-- Right wall -->
+<polygon points="200,0 140,38 140,72 200,110" fill="#0e0e16"/>
+<!-- Back wall -->
+<rect x="60" y="38" width="80" height="34" fill="#141420"/>
+<!-- Doors symmetric -->
+<rect x="65" y="38" width="22" height="34" fill="#101018" stroke="#2020305" stroke-width="1"/>
+<rect x="113" y="38" width="22" height="34" fill="#101018" stroke="#202030" stroke-width="1"/>
+<!-- Ceiling light strip -->
+<rect x="78" y="0" width="44" height="4" fill="#8090ff" opacity="0.4"/>
+<rect x="78" y="0" width="44" height="18" fill="url(#glow)"/>
+<!-- Center glow -->
+<defs><radialGradient id="vglow" cx="50%" cy="50%" r="30%"><stop offset="0%" stop-color="#8090ff" stop-opacity="0.15"/><stop offset="100%" stop-color="#8090ff" stop-opacity="0"/></radialGradient></defs>
+<rect width="200" height="110" fill="url(#vglow)"/>
+<!-- Symmetry axis -->
+<line x1="100" y1="0" x2="100" y2="110" stroke="#f5f5f0" stroke-width="0.5" stroke-dasharray="2,6" opacity="0.08"/>
+<text x="100" y="105" text-anchor="middle" fill="#444" font-size="8" font-family="Helvetica Neue,sans-serif" letter-spacing="1.5" font-weight="700">SYMÉTRIE</text>
+</svg>`},
+
+{title:"Point de fuite",sub:"Perspective linéaire convergente",type:"Composition",
+desc:"Les lignes parallèles convergent vers un point à l'horizon. Donne un fort sentiment de profondeur. Particulièrement efficace pour les rues urbaines, les rails et les couloirs.",
+svg:`<svg viewBox="0 0 200 110" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+<defs><linearGradient id="nightsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#080808"/><stop offset="100%" stop-color="#141010"/></linearGradient>
+<linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#101010"/><stop offset="100%" stop-color="#0a0808"/></linearGradient></defs>
+<rect width="200" height="110" fill="url(#nightsky)"/>
+<!-- Street -->
+<polygon points="0,110 200,110 130,48 70,48" fill="url(#road)"/>
+<!-- Sidewalks -->
+<polygon points="0,110 0,88 60,48 70,48" fill="#121010"/>
+<polygon points="200,110 200,88 140,48 130,48" fill="#100e0e"/>
+<!-- Buildings left -->
+<polygon points="0,0 0,88 58,48 40,0" fill="#141212"/>
+<polygon points="40,0 58,48 70,48 55,0" fill="#101010"/>
+<!-- Buildings right -->
+<polygon points="200,0 200,88 142,48 160,0" fill="#141212"/>
+<polygon points="160,0 142,48 130,48 145,0" fill="#101010"/>
+<!-- Windows lit -->
+<rect x="5" y="10" width="6" height="5" fill="#c87020" opacity="0.4"/>
+<rect x="16" y="8" width="6" height="5" fill="#c87020" opacity="0.3"/>
+<rect x="5" y="22" width="6" height="5" fill="#c87020" opacity="0.25"/>
+<rect x="170" y="10" width="6" height="5" fill="#c87020" opacity="0.35"/>
+<rect x="180" y="16" width="6" height="5" fill="#c87020" opacity="0.2"/>
+<!-- Street centerline -->
+<line x1="100" y1="110" x2="100" y2="48" stroke="#3a3020" stroke-width="1" stroke-dasharray="6,5"/>
+<!-- Vanishing point glow -->
+<circle cx="100" cy="48" r="4" fill="#f5f5f0" opacity="0.5">
+  <animate attributeName="opacity" values="0.3;0.7;0.3" dur="2.5s" repeatCount="indefinite"/>
+</circle>
+<!-- Converging lines overlay -->
+<line x1="0" y1="110" x2="100" y2="48" stroke="#f5f5f0" stroke-width="0.5" opacity="0.06"/>
+<line x1="200" y1="110" x2="100" y2="48" stroke="#f5f5f0" stroke-width="0.5" opacity="0.06"/>
+<line x1="0" y1="88" x2="100" y2="48" stroke="#f5f5f0" stroke-width="0.5" opacity="0.06"/>
+<line x1="200" y1="88" x2="100" y2="48" stroke="#f5f5f0" stroke-width="0.5" opacity="0.06"/>
+<text x="100" y="105" text-anchor="middle" fill="#444" font-size="8" font-family="Helvetica Neue,sans-serif" letter-spacing="1.5" font-weight="700">POINT DE FUITE</text>
+</svg>`},
+
+{title:"Espace négatif",sub:"Silence et isolement visuel",type:"Composition",
+desc:"Laisser une large zone vide autour du sujet. L'espace vide n'est pas un vide — c'est une présence. Exprime la solitude, la liberté ou la vulnérabilité.",
+svg:`<svg viewBox="0 0 200 110" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+<defs><linearGradient id="bigsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0e1620"/><stop offset="60%" stop-color="#1a2a38"/><stop offset="100%" stop-color="#1a2030"/></linearGradient></defs>
+<rect width="200" height="110" fill="url(#bigsky)"/>
+<!-- Horizon -->
+<rect y="84" width="200" height="26" fill="#101810"/>
+<line x1="0" y1="84" x2="200" y2="84" stroke="#182018" stroke-width="1"/>
+<!-- Moon -->
+<circle cx="155" cy="24" r="7" fill="#c8d8e0" opacity="0.75"/>
+<circle cx="158" cy="22" r="7" fill="#0e1620" opacity="0.5"/>
+<!-- Very subtle clouds -->
+<ellipse cx="60" cy="20" rx="24" ry="5" fill="#1a2a38" opacity="0.5"/>
+<ellipse cx="120" cy="30" rx="18" ry="4" fill="#182838" opacity="0.4"/>
+<!-- Tiny figure bottom left -->
+<line x1="28" y1="84" x2="28" y2="68" stroke="#080e10" stroke-width="2.5"/>
+<circle cx="28" cy="64" r="4" fill="#080e10"/>
+<!-- Tiny walking arm -->
+<line x1="28" y1="72" x2="23" y2="76" stroke="#080e10" stroke-width="1.5"/>
+<!-- Big empty space annotation -->
+<text x="130" y="52" text-anchor="middle" fill="#1e2e3e" font-size="7" font-family="Helvetica Neue,sans-serif" letter-spacing="1">ESPACE</text>
+<text x="130" y="62" text-anchor="middle" fill="#1e2e3e" font-size="7" font-family="Helvetica Neue,sans-serif" letter-spacing="1">NÉGATIF</text>
+<text x="100" y="105" text-anchor="middle" fill="#444" font-size="8" font-family="Helvetica Neue,sans-serif" letter-spacing="1.5" font-weight="700">ESPACE NÉGATIF</text>
+</svg>`},
+
+{title:"Triangles",sub:"Composition en triangle",type:"Composition",
+desc:"Placer trois sujets ou éléments visuels de façon à former un triangle imaginaire. Crée de l'équilibre dynamique et guide le regard en boucle dans l'image.",
+svg:`<svg viewBox="0 0 200 110" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+<defs><radialGradient id="warmcenter" cx="50%" cy="35%" r="40%"><stop offset="0%" stop-color="#c87020" stop-opacity="0.18"/><stop offset="100%" stop-color="#c87020" stop-opacity="0"/></radialGradient></defs>
+<rect width="200" height="110" fill="#0a0806"/>
+<rect width="200" height="110" fill="url(#warmcenter)"/>
+<!-- Subject A top center (closer/larger) -->
+<circle cx="100" cy="14" r="11" fill="#2a1e12" stroke="#c0804a" stroke-width="1.5"/>
+<rect x="88" y="25" width="24" height="36" rx="2" fill="#1e1610" stroke="#a07040" stroke-width="1.2"/>
+<!-- Subject B bottom left -->
+<circle cx="32" cy="68" r="8" fill="#1e1810" stroke="#888" stroke-width="1.2"/>
+<rect x="24" y="76" width="16" height="28" rx="2" fill="#181410" stroke="#666" stroke-width="1"/>
+<!-- Subject C bottom right -->
+<circle cx="168" cy="68" r="8" fill="#1c1810" stroke="#888" stroke-width="1.2"/>
+<rect x="160" y="76" width="16" height="28" rx="2" fill="#161410" stroke="#666" stroke-width="1"/>
+<!-- Triangle lines animated -->
+<line x1="100" y1="60" x2="32" y2="68" stroke="#f5f5f0" stroke-width="0.8" stroke-dasharray="4,4" opacity="0.15"/>
+<line x1="100" y1="60" x2="168" y2="68" stroke="#f5f5f0" stroke-width="0.8" stroke-dasharray="4,4" opacity="0.15"/>
+<line x1="32" y1="68" x2="168" y2="68" stroke="#f5f5f0" stroke-width="0.8" stroke-dasharray="4,4" opacity="0.15"/>
+<!-- Eye flow arrows -->
+<path d="M 95 20 Q 42 44 35 62" fill="none" stroke="#f5f5f0" stroke-width="0.8" opacity="0.2">
+  <animate attributeName="opacity" values="0.1;0.3;0.1" dur="3s" repeatCount="indefinite"/>
+</path>
+<path d="M 38 68 Q 100 80 162 68" fill="none" stroke="#f5f5f0" stroke-width="0.8" opacity="0.2">
+  <animate attributeName="opacity" values="0.1;0.3;0.1" dur="3s" begin="1s" repeatCount="indefinite"/>
+</path>
+<path d="M 165 64 Q 138 28 105 18" fill="none" stroke="#f5f5f0" stroke-width="0.8" opacity="0.2">
+  <animate attributeName="opacity" values="0.1;0.3;0.1" dur="3s" begin="2s" repeatCount="indefinite"/>
+</path>
+<text x="100" y="105" text-anchor="middle" fill="#444" font-size="8" font-family="Helvetica Neue,sans-serif" letter-spacing="1.5" font-weight="700">TRIANGLES</text>
+</svg>`},
+
+{title:"Profondeur de champ",sub:"Premier plan / arrière-plan",type:"Composition",
+desc:"Inclure délibérément des éléments à différentes distances. Le premier plan crée l'immersion, le sujet au milieu est le focus, l'arrière-plan donne le contexte.",
+svg:`<svg viewBox="0 0 200 110" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+<defs><linearGradient id="bgcity" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0e0c0a"/><stop offset="100%" stop-color="#181410"/></linearGradient></defs>
+<rect width="200" height="110" fill="url(#bgcity)"/>
+<!-- Background buildings (soft, faint = blurred) -->
+<rect x="30" y="10" width="20" height="60" fill="#141210" opacity="0.5"/>
+<rect x="55" y="18" width="16" height="52" fill="#121010" opacity="0.4"/>
+<rect x="120" y="8" width="24" height="62" fill="#141210" opacity="0.5"/>
+<rect x="148" y="16" width="18" height="54" fill="#121010" opacity="0.4"/>
+<!-- Window dots faint -->
+<rect x="33" y="15" width="5" height="4" fill="#c87020" opacity="0.15"/>
+<rect x="41" y="22" width="5" height="4" fill="#c87020" opacity="0.1"/>
+<rect x="124" y="12" width="5" height="4" fill="#c87020" opacity="0.15"/>
+<!-- Ground -->
+<rect y="70" width="200" height="40" fill="#0e0c08"/>
+<!-- Midground: sharp subject -->
+<circle cx="100" cy="42" r="12" fill="#3a2818" stroke="#f5f5f0" stroke-width="1.8"/>
+<rect x="86" y="54" width="28" height="42" rx="2" fill="#2a1e12" stroke="#f5f5f0" stroke-width="1.5"/>
+<!-- Foreground: out of focus dark mass (bokeh) -->
+<rect x="0" y="0" width="22" height="110" fill="#060402" opacity="0.85"/>
+<circle cx="14" cy="30" r="10" fill="#0a0806" opacity="0.6"/>
+<rect x="170" y="0" width="30" height="110" fill="#060402" opacity="0.7"/>
+<!-- Focus indicator -->
+<rect x="83" y="36" width="34" height="63" rx="2" fill="none" stroke="#f5f5f0" stroke-width="0.8" opacity="0.2" stroke-dasharray="2,4"/>
+<text x="100" y="105" text-anchor="middle" fill="#444" font-size="8" font-family="Helvetica Neue,sans-serif" letter-spacing="1.5" font-weight="700">PROFONDEUR DE CHAMP</text>
+</svg>`},
+];
+
+/* ── IDEAS ── */
+let _ideasBuilt=false;
+function showIdeas(){
+  if(_ideasBuilt) return;
+  _ideasBuilt=true;
+  document.getElementById('mvt-grid').innerHTML=MOVEMENTS.map((m,i)=>`<div class="idea-card" data-i="${i}" data-t="mvt"><div class="idea-vis">${m.svg}</div><div class="idea-info"><div class="idea-title">${m.title}</div><div class="idea-sub">${m.sub}</div></div></div>`).join('');
+  document.getElementById('comp-grid').innerHTML=COMPOSITIONS.map((c,i)=>`<div class="idea-card" data-i="${i}" data-t="comp"><div class="idea-vis">${c.svg}</div><div class="idea-info"><div class="idea-title">${c.title}</div><div class="idea-sub">${c.sub}</div></div></div>`).join('');
+  document.getElementById('mvt-grid').addEventListener('click',function(e){const card=e.target.closest('.idea-card');if(card)openIdeaDet(parseInt(card.dataset.i),card.dataset.t);});
+  document.getElementById('comp-grid').addEventListener('click',function(e){const card=e.target.closest('.idea-card');if(card)openIdeaDet(parseInt(card.dataset.i),card.dataset.t);});
+}
+function openIdeaDet(idx,type){
+  const data=type==='mvt'?MOVEMENTS[idx]:COMPOSITIONS[idx];
+  document.getElementById('det-idea-title').textContent=data.title;
+  document.getElementById('det-idea-body').innerHTML=`<div class="idea-det-vis">${data.svg}</div><div class="idea-desc">${data.desc}</div><span class="idea-type-badge">${data.type}</span>`;
+  openDet('det-idea');
+}
+
+/* ── INIT ── */
+load();
+renderLists();
+renderGallery();
+document.getElementById('ms-date').value=new Date().toISOString().split('T')[0];
+</script>
+</body>
+</html>
